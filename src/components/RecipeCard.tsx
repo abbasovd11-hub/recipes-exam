@@ -25,7 +25,9 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
 
   return (
     <Link to={`/recipes/${recipe.id}`} className="card">
-      <img src={recipe.image} alt={recipe.name} className="card-img" />
+      {recipe.image && (
+        <img src={recipe.image} alt={recipe.name} className="card-img" />
+      )}
       <div className="card-body">
         <h3 className="card-title">{recipe.name}</h3>
         <p className="card-meta">Кухня: {recipe.cuisine}</p>

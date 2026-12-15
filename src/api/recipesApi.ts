@@ -72,6 +72,60 @@ export const recipesApi = createApi({
           prepTimeMinutes: payload.prepTimeMinutes ?? 0,
         },
       }),
+      async onQueryStarted(payload, { dispatch, getState, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+
+          const newRecipe: Recipe = {
+            ...data,
+            id: data.id ?? Date.now(),
+            name: data.name || payload.name,
+            cuisine: data.cuisine || payload.cuisine,
+            difficulty: data.difficulty || payload.difficulty,
+            cookTimeMinutes: data.cookTimeMinutes ?? payload.cookTimeMinutes,
+            prepTimeMinutes: data.prepTimeMinutes ?? payload.prepTimeMinutes ?? 0,
+            servings: data.servings ?? payload.servings ?? 2,
+            ingredients: data.ingredients?.length
+              ? data.ingredients
+              : payload.ingredients,
+            instructions: data.instructions?.length
+              ? data.instructions
+              : payload.instructions ?? [],
+            caloriesPerServing: data.caloriesPerServing ?? 250,
+            image: data.image || '',
+            rating: typeof data.rating === 'number' ? data.rating : 5.0,
+          };
+
+          dispatch(
+            recipesApi.util.upsertQueryData(
+              'getRecipeById',
+              newRecipe.id,
+              newRecipe
+            )
+          );
+
+          const cachedArgs = recipesApi.util.selectCachedArgsForQuery(
+            getState(),
+            'getRecipes'
+          );
+
+          for (const args of cachedArgs) {
+            if (args.skip === 0 && !(args.q && args.q.trim())) {
+              dispatch(
+                recipesApi.util.updateQueryData('getRecipes', args, (draft) => {
+                  draft.recipes.unshift(newRecipe);
+                  if (draft.recipes.length > args.limit) {
+                    draft.recipes.pop();
+                  }
+                  draft.total += 1;
+                })
+              );
+            }
+          }
+        } catch {
+          // ошибка мутации обработается в компоненте
+        }
+      },
     }),
   }),
 });

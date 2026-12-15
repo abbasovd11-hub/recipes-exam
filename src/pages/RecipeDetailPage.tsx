@@ -40,7 +40,9 @@ export function RecipeDetailPage() {
       </Link>
 
       <div className="detail-top">
-        <img src={recipe.image} alt={recipe.name} className="detail-img" />
+        {recipe.image && (
+          <img src={recipe.image} alt={recipe.name} className="detail-img" />
+        )}
         <div className="detail-info">
           <h1>{recipe.name}</h1>
           <p>Кухня: {recipe.cuisine}</p>
