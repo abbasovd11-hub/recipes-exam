@@ -38,6 +38,8 @@ export interface CreateRecipePayload {
   difficulty: Difficulty;
   cookTimeMinutes: number;
   ingredients: string[];
+  instructions?: string[];
+  servings?: number;
   prepTimeMinutes?: number;
 }
 
