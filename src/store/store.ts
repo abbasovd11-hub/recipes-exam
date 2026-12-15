@@ -9,7 +9,20 @@ import {
   REGISTER,
   REHYDRATE,
 } from 'redux-persist';
-import storage from 'redux-persist/lib/storage';
+import defaultStorage from 'redux-persist/lib/storage';
+
+const storage =
+  typeof window !== 'undefined' && window.localStorage
+    ? {
+        getItem: (key: string) =>
+          Promise.resolve(window.localStorage.getItem(key)),
+        setItem: (key: string, value: string) =>
+          Promise.resolve(window.localStorage.setItem(key, value)),
+        removeItem: (key: string) =>
+          Promise.resolve(window.localStorage.removeItem(key)),
+      }
+    : defaultStorage;
+
 import { recipesApi } from '../api/recipesApi';
 import authReducer from '../features/auth/authSlice';
 import favoritesReducer from '../features/favorites/favoritesSlice';
@@ -19,9 +32,8 @@ const rootReducer = combineReducers({
   favorites: favoritesReducer,
   auth: authReducer,
 });
-
 const persistConfig = {
-  key: 'recipes-exam-root',
+  key: 'root',
   storage,
   whitelist: ['favorites', 'auth'],
 };
