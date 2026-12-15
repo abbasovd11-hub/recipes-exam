@@ -1,0 +1,20 @@
+import { Route, Routes } from 'react-router-dom';
+import { Header } from './components/Header';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { RecipeDetailPage } from './pages/RecipeDetailPage';
+import { RecipesListPage } from './pages/RecipesListPage';
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <main className="container main">
+        <Routes>
+          <Route path="/" element={<RecipesListPage />} />
+          <Route path="/recipes/:id" element={<RecipeDetailPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </>
+  );
+}
